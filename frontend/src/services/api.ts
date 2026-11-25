@@ -1,4 +1,4 @@
-﻿const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export type User = {
   id: number;
@@ -18,6 +18,7 @@ export type Listing = {
   description: string;
   kind: "donation" | "request";
   available: boolean;
+  image_urls: string[];
   created_at: string;
   owner: {
     id: number;
@@ -162,3 +163,114 @@ export const api = {
     });
   }
 };
+
+export function imageUrl(path: string) {
+  return `${API}${path}`;
+}
+
+export async function publishWithImages(
+  data: ListingInput,
+  images: File[]
+): Promise<Listing> {
+
+  const form = new FormData();
+
+  form.append("data", JSON.stringify(data));
+
+  images.forEach(image => {
+    form.append("images", image);
+  });
+
+  const token = getToken();
+
+  if (!token) {
+    throw new Error("Please sign in again.");
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API}/listings/with-images`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: form
+    });
+  } catch {
+    throw new Error("Cannot connect to SecondLife API.");
+  }
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+      clearToken();
+
+      window.dispatchEvent(
+        new Event("secondlife-session-expired")
+      );
+    }
+
+    throw new Error(
+      typeof result.detail === "string"
+        ? result.detail
+        : "Unable to publish this listing."
+    );
+  }
+
+  return response.json() as Promise<Listing>;
+}
+
+export async function editListing(
+  id: number,
+  data: ListingInput,
+  retained: string[],
+  images: File[]
+): Promise<Listing> {
+
+  const token = getToken();
+
+  if (!token) {
+    throw new Error("Please sign in again.");
+  }
+
+  const form = new FormData();
+
+  form.append("data", JSON.stringify(data));
+
+  form.append(
+    "retained",
+    JSON.stringify(retained.map(path => path.split("/").pop()))
+  );
+
+  images.forEach(image => form.append("images", image));
+
+  const response = await fetch(`${API}/listings/${id}/edit`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    body: form
+  });
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+      clearToken();
+
+      window.dispatchEvent(
+        new Event("secondlife-session-expired")
+      );
+    }
+
+    throw new Error(
+      typeof result.detail === "string"
+        ? result.detail
+        : "Unable to update this listing."
+    );
+  }
+
+  return response.json() as Promise<Listing>;
+}

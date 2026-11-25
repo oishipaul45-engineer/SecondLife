@@ -341,3 +341,7 @@ def delete_listing(
     db.commit()
 
     return Response(status_code=204)
+
+from .image_routes import router as image_router
+
+app.include_router(image_router)

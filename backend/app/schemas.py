@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from typing import Literal
 
 from pydantic import (
@@ -89,3 +89,4 @@ class ListingResponse(ListingCreate):
     available: bool
     created_at: datetime
     owner: PublicUser
+    image_urls: list[str] = Field(default_factory=list)

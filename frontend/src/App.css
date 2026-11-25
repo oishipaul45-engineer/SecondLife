@@ -808,3 +808,160 @@ footer { background: var(--orange); padding: 40px 5% 25px; border-top: 1px solid
     display: none;
   }
 }
+/* SecondLife give-ideas inspiration section */
+
+.give-ideas {
+  padding: 95px 5% 35px;
+}
+
+.give-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.give-card {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  transition: box-shadow .2s, transform .2s;
+}
+
+.give-card:hover {
+  box-shadow: 5px 5px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+.give-art {
+  position: relative;
+  height: 250px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ink);
+}
+
+.give-art::before {
+  content: '';
+  position: absolute;
+  width: 165px;
+  height: 165px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .28;
+}
+
+.give-code {
+  position: absolute;
+  top: 16px;
+  left: 15px;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.give-symbol {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(7px 9px 0 #00000018);
+}
+
+.give-tag {
+  position: absolute;
+  bottom: 13px;
+  left: 13px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 7px 10px;
+  border: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.give-info {
+  padding: 20px;
+}
+
+.give-info h3 {
+  font-family: var(--display);
+  font-size: 24px;
+  letter-spacing: -1px;
+  margin: 9px 0 12px;
+}
+
+.give-info p {
+  min-height: 72px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #555449;
+  margin-bottom: 18px;
+}
+
+.give-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.give-link:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 850px) {
+  .give-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .give-ideas {
+    padding: 70px 5% 20px;
+  }
+
+  .give-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .give-art {
+    height: 180px;
+  }
+
+  .give-art::before {
+    width: 110px;
+    height: 110px;
+  }
+
+  .give-symbol svg {
+    width: 72px;
+    height: 72px;
+  }
+
+  .give-code {
+    top: 8px;
+    left: 8px;
+    font-size: 8px;
+  }
+
+  .give-tag {
+    left: 7px;
+    bottom: 7px;
+    font-size: 7px;
+    padding: 5px 6px;
+  }
+
+  .give-info {
+    padding: 14px;
+  }
+
+  .give-info h3 {
+    font-size: 18px;
+  }
+
+  .give-info p {
+    min-height: 0;
+    font-size: 13px;
+  }
+}

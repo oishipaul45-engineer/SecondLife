@@ -1,0 +1,158 @@
+﻿.sl-edit-overlay {
+  z-index: 160;
+}
+
+.sl-edit-panel {
+  width: min(100%, 580px);
+}
+
+.sl-edit-stamp {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  background: var(--lime);
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-8deg);
+  margin-bottom: 25px;
+}
+
+.sl-edit-intro {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #555449;
+  margin: -10px 0 25px;
+}
+
+.sl-existing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sl-existing-photo {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+}
+
+.sl-existing-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sl-existing-photo button {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: var(--orange);
+}
+
+.sl-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sl-listing-menu {
+  position: relative;
+}
+
+.sl-listing-menu summary {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  border: 1px solid var(--ink);
+  list-style: none;
+  background: var(--paper);
+}
+
+.sl-listing-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.sl-listing-menu[open] summary {
+  background: var(--lime);
+}
+
+.sl-listing-menu summary:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.sl-listing-dropdown {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 195px;
+  z-index: 12;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 5px;
+}
+
+.sl-listing-dropdown button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 10px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.sl-listing-dropdown button:hover {
+  background: var(--lime);
+}
+
+.sl-listing-dropdown button.sl-delete-action {
+  color: #a52a19;
+  border-top: 1px solid #22221f33;
+}
+
+.sl-listing-dropdown button.sl-delete-action:hover {
+  background: #ffe0d4;
+}
+
+.item-card:has(.sl-listing-menu[open]) {
+  position: relative;
+  z-index: 10;
+}
+
+.sl-closed-listing .item-image {
+  filter: saturate(.4);
+}
+
+@media (max-width: 500px) {
+  .sl-listing-menu summary {
+    width: 28px;
+    height: 28px;
+  }
+
+  .sl-listing-dropdown {
+    min-width: 175px;
+  }
+
+  .sl-existing-photo {
+    height: 105px;
+  }
+}

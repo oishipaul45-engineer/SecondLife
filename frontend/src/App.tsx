@@ -4,6 +4,11 @@ import { ArrowUpRight, ArrowRight, Heart, Search, Plus, Menu, X, MapPin, Recycle
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
 import AuthPanel from "./components/AuthPanel";
+import EditListingPanel from "./components/EditListingPanel";
+import { MoreVertical, Pencil, Trash2, Archive, RotateCcw } from "lucide-react";
+import PhotoUploader from "./components/PhotoUploader";
+import PhotoGallery from "./components/PhotoGallery";
+import { imageUrl, publishWithImages } from "./services/api";
 import { api, getToken, clearToken } from "./services/api";
 import type { User, Listing } from "./services/api";
 
@@ -14,6 +19,45 @@ type Item = Listing;
 const categories = [
   "All", "Books", "Clothing", "Furniture",
   "Electronics", "Transport", "Other"
+];
+
+const giveIdeas = [
+  {
+    category: "Books",
+    title: "Textbooks & storybooks",
+    eyebrow: "STUDY / STORY / SKILL",
+    description: "Pass on notes, guidebooks, entrance prep books, novels and old study materials."
+  },
+  {
+    category: "Furniture",
+    title: "Chairs, tables & shelves",
+    eyebrow: "COMFORT / UTILITY / HOME",
+    description: "A study chair, side table or shelf could become someone else's everyday essential."
+  },
+  {
+    category: "Clothing",
+    title: "Clothes in good condition",
+    eyebrow: "WARMTH / DIGNITY / CARE",
+    description: "Share winterwear, casual outfits or wearable clothes that still deserve a second life."
+  },
+  {
+    category: "Electronics",
+    title: "Headphones, devices & tools",
+    eyebrow: "LEARN / WORK / CONNECT",
+    description: "Working gadgets, accessories and small electronics can help someone study or work."
+  },
+  {
+    category: "Transport",
+    title: "Cycles & travel essentials",
+    eyebrow: "MOVE / COMMUTE / REACH",
+    description: "A usable bicycle or transport-related essential can make daily life much easier."
+  },
+  {
+    category: "Other",
+    title: "Everyday useful things",
+    eyebrow: "TOYS / LAMPS / BASICS",
+    description: "Toys, lamps, utensils, bags and useful home objects can all be passed forward."
+  }
 ];
 
 function load<T,>(key: string, fallback: T): T {
@@ -42,6 +86,8 @@ export default function App() {
   const [pending, setPending] = useState<"donation" | "request" | null>(null);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [prefillCategory, setPrefillCategory] = useState("Books");
   const [formError, setFormError] = useState("");
   const [apiError, setApiError] = useState("");
   const [saved, setSaved] = useState<number[]>(() => load("secondlife-saved-v2", []));
@@ -50,6 +96,7 @@ export default function App() {
   const [view, setView] = useState("all");
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
+  const [editing, setEditing] = useState<Item | null>(null);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
   const [show3D, setShow3D] = useState(() =>
@@ -68,6 +115,7 @@ export default function App() {
     }
 
     function expire() {
+      setEditing(null);
       setUser(null);
       setMine([]);
       setModal(null);
@@ -119,8 +167,20 @@ export default function App() {
     }
   }
 
-  function openListing(kind: "donation" | "request") {
+  useEffect(() => {
+    if (!modal) setPhotos([]);
+  }, [modal]);
+
+  function openListing(
+    kind: "donation" | "request",
+    categoryName?: string
+  ) {
     setFormError("");
+
+    const initialCategory =
+      categoryName ?? (kind === "request" ? "Other" : "Books");
+
+    setPrefillCategory(initialCategory);
 
     if (!user) {
       setPending(kind);
@@ -141,7 +201,34 @@ export default function App() {
     setPending(null);
   }
 
+  function startEditing(item: Item) {
+    if (user?.id !== item.owner_id) return;
+
+    setSelected(null);
+    setEditing(item);
+  }
+
+  function listingEdited(updated: Item) {
+    setMine(old =>
+      old.map(item => item.id === updated.id ? updated : item)
+    );
+
+    setItems(old => {
+      if (!updated.available) {
+        return old.filter(item => item.id !== updated.id);
+      }
+
+      return old.some(item => item.id === updated.id)
+        ? old.map(item => item.id === updated.id ? updated : item)
+        : [updated, ...old];
+    });
+
+    setEditing(null);
+    setToast("Your listing has been updated!");
+  }
+
   function signOut() {
+    setEditing(null);
     clearToken();
     setUser(null);
     setMine([]);
@@ -205,25 +292,31 @@ export default function App() {
 
     if (!modal || !user || publishing) return;
 
+    if (modal === "donation" && photos.length === 0) {
+      setFormError("Please add at least one photograph of your item.");
+      return;
+    }
+
     const data = new FormData(event.currentTarget);
 
     setPublishing(true);
     setFormError("");
 
     try {
-      const listing = await api.create({
+      const listing = await publishWithImages({
         title: String(data.get("title")).trim(),
         category: String(data.get("category")),
         condition: String(data.get("condition")),
         location: String(data.get("location")).trim(),
         description: String(data.get("description")).trim(),
         kind: modal
-      });
+      }, photos);
 
       setItems(old => [listing, ...old.filter(x => x.id !== listing.id)]);
       setMine(old => [listing, ...old.filter(x => x.id !== listing.id)]);
 
       setModal(null);
+      setPrefillCategory("Books");
       setToast("Your listing is now published!");
       discover();
 
@@ -238,7 +331,9 @@ export default function App() {
     try {
       const updated = await api.updateStatus(item.id, !item.available);
 
-      setSelected(updated);
+      setSelected(old =>
+        old?.id === updated.id ? updated : old
+      );
       setMine(old => old.map(x => x.id === updated.id ? updated : x));
       setItems(old => updated.available
         ? [updated, ...old.filter(x => x.id !== updated.id)]
@@ -353,6 +448,48 @@ export default function App() {
           </div>
         </div>
 
+
+        <section className="give-ideas" id="give-ideas">
+          <div className="section-tag">00 / WHAT CAN YOU GIVE?</div>
+
+          <div className="section-heading">
+            <h2>Things with value.<br /><em>Stories worth passing on.</em></h2>
+            <p>
+              Even when the community is quiet, SecondLife should still show people
+              the kinds of useful things they can give. Start with what you already have.
+            </p>
+          </div>
+
+          <div className="give-grid">
+            {giveIdeas.map((idea, index) => (
+              <article className="give-card" key={idea.category}>
+                <div className={`give-art art-${index % 5}`}>
+                  <span className="give-code">CAN GIVE / {idea.category.toUpperCase()}</span>
+
+                  <div className="give-symbol">
+                    <CategoryIcon category={idea.category} size={96} />
+                  </div>
+
+                  <span className="give-tag">{idea.eyebrow}</span>
+                </div>
+
+                <div className="give-info">
+                  <div className="item-category">{idea.category}</div>
+                  <h3>{idea.title}</h3>
+                  <p>{idea.description}</p>
+
+                  <button
+                    className="give-link"
+                    onClick={() => openListing("donation", idea.category)}
+                  >
+                    Give this type <ArrowUpRight size={18} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="discover" id="discover">
           <div className="section-tag">01 / THE GOOD STUFF</div>
           <div className="section-heading">
@@ -396,16 +533,99 @@ export default function App() {
             <AnimatePresence mode="popLayout">
               {visible.map((item, index) => (
                 <motion.article layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} key={item.id} className="item-card">
-                  <div className={`item-image art-${index % 5}`}>
+                  <div className={`item-image art-${index % 5} ${item.image_urls?.length ? "sl-has-photo" : ""}`}>
                     <span className="item-code">SL / {String(item.id).slice(-4).padStart(4, "0")}</span>
                     <button className={`heart-button ${saved.includes(item.id) ? "liked" : ""}`} aria-label={saved.includes(item.id) ? "Remove saved item" : "Save item"} aria-pressed={saved.includes(item.id)} onClick={() => toggleSave(item.id)}><Heart size={21} fill={saved.includes(item.id) ? "currentColor" : "none"} /></button>
-                    <motion.div className="item-symbol" whileHover={{ rotate: -8, scale: 1.12 }}><CategoryIcon category={item.category} /></motion.div>
+                    {item.image_urls?.length ? (
+                      <>
+                        <img
+                          className="sl-card-photo"
+                          src={imageUrl(item.image_urls[0])}
+                          alt={item.title}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <span className="sl-photo-count">
+                          {item.image_urls.length} PHOTO{item.image_urls.length > 1 ? "S" : ""}
+                        </span>
+                      </>
+                    ) : (
+                      <motion.div
+                        className="item-symbol"
+                        whileHover={{ rotate: -8, scale: 1.12 }}
+                      >
+                        <CategoryIcon category={item.category} />
+                      </motion.div>
+                    )}
                     <span className="item-tag">{!item.available ? "CLOSED" : item.kind === "donation" ? "FREE TO A GOOD HOME" : "COMMUNITY REQUEST"}</span>
                   </div>
                   <div className="item-information">
                     <div className="item-category">{item.category} / {item.condition}</div>
                     <h3>{item.title}</h3>
-                    <div className="item-footer"><span><MapPin size={14} />{item.location}</span><button aria-label={`View ${item.title}`} onClick={() => setSelected(item)}><ArrowUpRight size={22} /></button></div>
+                    <div className="item-footer">
+                      <span>
+                        <MapPin size={14} />
+                        {item.location}
+                      </span>
+
+                      <div className="sl-card-actions">
+
+                        {user?.id === item.owner_id && (
+                          <details className="sl-listing-menu">
+                            <summary aria-label={`Manage ${item.title}`}>
+                              <MoreVertical size={19} />
+                            </summary>
+
+                            <div className="sl-listing-dropdown">
+
+                              <button
+                                onClick={event => {
+                                  event.currentTarget.closest("details")?.removeAttribute("open");
+                                  startEditing(item);
+                                }}
+                              >
+                                <Pencil size={15} />
+                                Edit listing
+                              </button>
+
+                              <button
+                                onClick={event => {
+                                  event.currentTarget.closest("details")?.removeAttribute("open");
+                                  changeAvailability(item);
+                                }}
+                              >
+                                {item.available
+                                  ? <Archive size={15} />
+                                  : <RotateCcw size={15} />}
+                                {item.available
+                                  ? "Mark as closed"
+                                  : "Reopen listing"}
+                              </button>
+
+                              <button
+                                className="sl-delete-action"
+                                onClick={event => {
+                                  event.currentTarget.closest("details")?.removeAttribute("open");
+                                  deleteItem(item);
+                                }}
+                              >
+                                <Trash2 size={15} />
+                                Delete listing
+                              </button>
+
+                            </div>
+                          </details>
+                        )}
+
+                        <button
+                          aria-label={`View ${item.title}`}
+                          onClick={() => setSelected(item)}
+                        >
+                          <ArrowUpRight size={22} />
+                        </button>
+
+                      </div>
+                    </div>
                   </div>
                 </motion.article>
               ))}
@@ -444,6 +664,15 @@ export default function App() {
       </footer>
 
       <AnimatePresence>
+        {editing && user?.id === editing.owner_id && (
+          <EditListingPanel
+            key={`edit-${editing.id}`}
+            item={editing}
+            onClose={() => setEditing(null)}
+            onSuccess={listingEdited}
+          />
+        )}
+
         {authOpen && (
           <AuthPanel
             key="authentication"
@@ -462,8 +691,18 @@ export default function App() {
               <div className="section-tag">EVERY LITTLE THING COUNTS.</div>
               <h2>{modal === "donation" ? "Give it a new life." : "Tell us what you need."}</h2>
               <form onSubmit={publish}>
+                <PhotoUploader
+                  files={photos}
+                  onChange={setPhotos}
+                  disabled={publishing}
+                />
+                <small>
+                  {modal === "donation"
+                    ? "At least one photograph is required for donations."
+                    : "Photographs are optional for requests."}
+                </small>
                 <label>Item name<input name="title" required maxLength={100} placeholder="e.g. A study table" /></label>
-                <label>Category<select name="category">{categories.slice(1).map(name => <option key={name}>{name}</option>)}</select></label>
+                <label>Category<select name="category" defaultValue={prefillCategory}>{categories.slice(1).map(name => <option key={name}>{name}</option>)}</select></label>
                 <label>Condition<select name="condition"><option>Like new</option><option>Good</option><option>Fair</option><option>Any usable condition</option></select></label>
                 <label>Locality<input name="location" required maxLength={80} placeholder="Area or city, not your home address" /></label>
                 <label>Description<textarea name="description" required maxLength={500} rows={3} placeholder="Tell us a little about the item..." /></label>
@@ -482,7 +721,17 @@ export default function App() {
           <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}>
             <motion.section role="dialog" aria-modal="true" aria-label={selected.title} className="modal details-modal" initial={{ y: 30 }} animate={{ y: 0 }} exit={{ y: 20 }} onClick={e => e.stopPropagation()}>
               <button className="close-button" aria-label="Close" onClick={() => setSelected(null)}><X /></button>
-              <div className="detail-art"><CategoryIcon category={selected.category} size={110} /></div>
+              {selected.image_urls?.length ? (
+                <PhotoGallery
+                  key={selected.id}
+                  images={selected.image_urls}
+                  title={selected.title}
+                />
+              ) : (
+                <div className="detail-art">
+                  <CategoryIcon category={selected.category} size={110} />
+                </div>
+              )}
               <div className="section-tag">{selected.kind === "donation" ? "DONATION" : "REQUEST"} / {selected.category}</div>
               <h2>{selected.title}</h2>
               <p>{selected.description}</p>
@@ -492,6 +741,9 @@ export default function App() {
 
               {user?.id === selected.owner_id ? (
                 <div className="sl-owner-actions">
+                  <button onClick={() => startEditing(selected)}>
+                    <Pencil size={15} /> Edit listing
+                  </button>
                   <button onClick={() => changeAvailability(selected)}>
                     {selected.available ? "Mark as closed" : "Make available"}
                   </button>

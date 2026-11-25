@@ -75,3 +75,41 @@ class Listing(Base):
     created_at = Column(DateTime(timezone=True), default=utc_now)
 
     owner = relationship("User", back_populates="listings")
+
+# SecondLife photograph storage
+
+from sqlalchemy import LargeBinary
+
+
+class ListingImage(Base):
+    __tablename__ = "listing_images"
+
+    id = Column(String(32), primary_key=True)
+
+    listing_id = Column(
+        Integer,
+        ForeignKey("listings.id"),
+        nullable=False,
+        index=True
+    )
+
+    content = Column(LargeBinary, nullable=False)
+
+    position = Column(Integer, default=0, nullable=False)
+
+
+Listing.photos = relationship(
+    ListingImage,
+    cascade="all, delete-orphan",
+    order_by=ListingImage.position
+)
+
+
+def listing_image_urls(listing):
+    return [
+        f"/listing-images/{photo.id}"
+        for photo in listing.photos
+    ]
+
+
+Listing.image_urls = property(listing_image_urls)
