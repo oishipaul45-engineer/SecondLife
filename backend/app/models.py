@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 
 from sqlalchemy import (
     Column,
@@ -113,3 +113,106 @@ def listing_image_urls(listing):
 
 
 Listing.image_urls = property(listing_image_urls)
+
+
+
+from sqlalchemy import UniqueConstraint, Index, text
+
+
+class Connection(Base):
+    __tablename__ = "connections"
+
+    __table_args__ = (
+        UniqueConstraint("listing_id", "sender_id"),
+        Index(
+            "uq_accepted_connection",
+            "listing_id",
+            unique=True,
+            sqlite_where=text("status = 'accepted'"),
+            postgresql_where=text("status = 'accepted'")
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    listing_id = Column(
+        Integer, ForeignKey("listings.id"),
+        nullable=False, index=True
+    )
+
+    sender_id = Column(
+        Integer, ForeignKey("users.id"),
+        nullable=False, index=True
+    )
+
+    receiver_id = Column(
+        Integer, ForeignKey("users.id"),
+        nullable=False, index=True
+    )
+
+    note = Column(Text, nullable=False)
+
+    status = Column(
+        String(20),
+        default="pending",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+    listing = relationship(
+        "Listing",
+        back_populates="connections"
+    )
+
+    sender = relationship(
+        "User", foreign_keys=[sender_id]
+    )
+
+    receiver = relationship(
+        "User", foreign_keys=[receiver_id]
+    )
+
+    messages = relationship(
+        "CommunityMessage",
+        cascade="all, delete-orphan",
+        order_by="CommunityMessage.id"
+    )
+
+
+class CommunityMessage(Base):
+    __tablename__ = "community_messages"
+
+    id = Column(Integer, primary_key=True)
+
+    connection_id = Column(
+        Integer,
+        ForeignKey("connections.id"),
+        nullable=False,
+        index=True
+    )
+
+    sender_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    content = Column(Text, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+    sender = relationship("User")
+
+
+Listing.connections = relationship(
+    Connection,
+    cascade="all, delete-orphan",
+    back_populates="listing"
+)

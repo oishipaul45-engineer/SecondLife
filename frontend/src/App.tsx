@@ -4,6 +4,8 @@ import { ArrowUpRight, ArrowRight, Heart, Search, Plus, Menu, X, MapPin, Recycle
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
 import AuthPanel from "./components/AuthPanel";
+import CommunityPanel from "./components/CommunityPanel";
+import { MessageCircle } from "lucide-react";
 import EditListingPanel from "./components/EditListingPanel";
 import { MoreVertical, Pencil, Trash2, Archive, RotateCcw } from "lucide-react";
 import PhotoUploader from "./components/PhotoUploader";
@@ -96,6 +98,8 @@ export default function App() {
   const [view, setView] = useState("all");
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
+  const [communityOpen, setCommunityOpen] = useState(false);
+  const [connectItem, setConnectItem] = useState<Item | null>(null);
   const [editing, setEditing] = useState<Item | null>(null);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
@@ -115,6 +119,8 @@ export default function App() {
     }
 
     function expire() {
+      setCommunityOpen(false);
+      setConnectItem(null);
       setEditing(null);
       setUser(null);
       setMine([]);
@@ -227,7 +233,25 @@ export default function App() {
     setToast("Your listing has been updated!");
   }
 
+  function openCommunity(item: Item | null = null) {
+    setMenu(false);
+
+    if (!user) {
+      setSelected(null);
+      setToast("Please sign in to connect with the community.");
+      setPending(null);
+      setAuthOpen(true);
+      return;
+    }
+
+    setSelected(null);
+    setConnectItem(item);
+    setCommunityOpen(true);
+  }
+
   function signOut() {
+    setCommunityOpen(false);
+    setConnectItem(null);
     setEditing(null);
     clearToken();
     setUser(null);
@@ -375,6 +399,15 @@ export default function App() {
           <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
         </nav>
         <div className="nav-actions">
+          <button
+            className="sl-community-trigger"
+            aria-label="Community inbox"
+            title="Community inbox"
+            onClick={() => openCommunity()}
+          >
+            <MessageCircle size={21} />
+            <span>Inbox</span>
+          </button>
           {user ? (
             <div className="sl-account">
               <button
@@ -664,6 +697,23 @@ export default function App() {
       </footer>
 
       <AnimatePresence>
+        {communityOpen && user && (
+          <CommunityPanel
+            key={connectItem ? `connect-${connectItem.id}` : "inbox"}
+            user={user}
+            listing={connectItem}
+            onClose={() => {
+              setCommunityOpen(false);
+              setConnectItem(null);
+            }}
+            onSent={() => {
+              setCommunityOpen(false);
+              setConnectItem(null);
+              setToast("Connection sent! Check your inbox.");
+            }}
+          />
+        )}
+
         {editing && user?.id === editing.owner_id && (
           <EditListingPanel
             key={`edit-${editing.id}`}
@@ -750,7 +800,22 @@ export default function App() {
                   <button onClick={() => deleteItem(selected)}>Delete listing</button>
                 </div>
               ) : (
-                <small>Community messaging and exchange requests are coming in the next phase.</small>
+                <div>
+          {selected.available ? (
+            <button
+              className="button lime sl-connect-button"
+              onClick={() => openCommunity(selected)}
+            >
+              {selected.kind === "donation"
+                ? "Request this item"
+                : "Offer to help"}
+              <MessageCircle size={19} />
+            </button>
+          ) : (
+            <small>This listing is currently closed.</small>
+          )}
+          <small>Connect safely through SecondLife.</small>
+        </div>
               )}
             </motion.section>
           </motion.div>

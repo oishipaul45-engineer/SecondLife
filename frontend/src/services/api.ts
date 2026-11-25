@@ -274,3 +274,64 @@ export async function editListing(
 
   return response.json() as Promise<Listing>;
 }
+
+
+
+export type Connection = {
+  id: number;
+  listing_id: number;
+  listing_title: string;
+  listing_kind: "donation" | "request";
+  sender_id: number;
+  receiver_id: number;
+  sender_name: string;
+  receiver_name: string;
+  direction: "incoming" | "outgoing";
+  note: string;
+  status: "pending" | "accepted" | "declined" | "cancelled";
+  created_at: string;
+};
+
+export type CommunityMessage = {
+  id: number;
+  sender_id: number;
+  sender_name: string;
+  content: string;
+  created_at: string;
+};
+
+export const communityApi = {
+  connect(listing_id: number, note: string) {
+    return request<Connection>("/community/connections", {
+      method: "POST",
+      body: JSON.stringify({ listing_id, note })
+    });
+  },
+
+  inbox() {
+    return request<Connection[]>("/community/connections");
+  },
+
+  action(id: number, action: "accept" | "decline" | "cancel") {
+    return request<Connection>(`/community/connections/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ action })
+    });
+  },
+
+  messages(id: number) {
+    return request<CommunityMessage[]>(
+      `/community/connections/${id}/messages`
+    );
+  },
+
+  send(id: number, content: string) {
+    return request<CommunityMessage>(
+      `/community/connections/${id}/messages`,
+      {
+        method: "POST",
+        body: JSON.stringify({ content })
+      }
+    );
+  }
+};

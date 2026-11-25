@@ -1,4 +1,4 @@
-﻿from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager
 
 from fastapi import (
     FastAPI,
@@ -345,3 +345,9 @@ def delete_listing(
 from .image_routes import router as image_router
 
 app.include_router(image_router)
+
+
+
+from .community_routes import router as community_router
+
+app.include_router(community_router)
