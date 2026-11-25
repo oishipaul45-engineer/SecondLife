@@ -379,3 +379,8 @@ app.include_router(community_router)
 from .impact_routes import router as impact_router
 
 app.include_router(impact_router)
+
+
+from .notification_routes import router as notification_router
+
+app.include_router(notification_router)

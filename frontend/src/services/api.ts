@@ -376,3 +376,37 @@ export const impactApi = {
     return request<Impact>("/impact/me");
   }
 };
+
+
+export type NotificationItem = {
+  id: string;
+  title: string;
+  description: string;
+  kind: string;
+  connection_id: number;
+  read: boolean;
+};
+
+export type NotificationFeed = {
+  unread: number;
+  items: NotificationItem[];
+};
+
+export const notificationApi = {
+  list() {
+    return request<NotificationFeed>("/notifications/");
+  },
+
+  read(event_key: string) {
+    return request<{ success: boolean }>("/notifications/read", {
+      method: "POST",
+      body: JSON.stringify({ event_key })
+    });
+  },
+
+  readAll() {
+    return request<{ success: boolean }>("/notifications/read-all", {
+      method: "POST"
+    });
+  }
+};

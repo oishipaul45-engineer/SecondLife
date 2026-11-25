@@ -1,10 +1,12 @@
 import { useEffect, useState, lazy, Suspense } from "react";
 import type { FormEvent } from "react";
-import { ArrowUpRight, ArrowRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
+import LivingHero from "./components/LivingHero";
 import AuthPanel from "./components/AuthPanel";
 import CommunityPanel from "./components/CommunityPanel";
+import Notifications from "./components/Notifications";
 import ImpactPanel from "./components/ImpactPanel";
 import { Gift as ImpactGift } from "lucide-react";
 import { MessageCircle } from "lucide-react";
@@ -392,7 +394,7 @@ export default function App() {
 
   return (
     <>
-      <div className="cursor-tag" aria-hidden="true"><Heart size={11} /></div>
+
 
       <header className="navbar">
         <a className="brand" href="#">
@@ -404,6 +406,12 @@ export default function App() {
           <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
         </nav>
         <div className="nav-actions">
+          {user && (
+            <Notifications
+              key={user.id}
+              onOpenInbox={() => openCommunity()}
+            />
+          )}
           {user && (
             <button
               className="sl-impact-trigger"
@@ -450,61 +458,14 @@ export default function App() {
       </header>
 
       <main>
-        <section className="hero">
-          <div className="hero-meta">
-            <span><i /> THE GOOD THINGS GO ROUND.</span>
-            <span>EST. 2026 / MADE FOR EVERYONE</span>
-          </div>
-
-          <motion.div className="hero-copy" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <div className="hero-kicker">A LITTLE KINDNESS GOES A LONG WAY.</div>
-            <h1>NOT WASTE.<br /><em>NOT WORTHLESS.</em><br /><span>JUST WAITING.</span></h1>
-            <p>Somewhere, someone needs what you no longer do. Give your things another home, another purpose, another story.</p>
-            <div className="hero-actions">
-              <button className="button blue" onClick={() => openListing("donation")}>Give a second life <ArrowUpRight /></button>
-              <button className="button lime" onClick={() => discover()}>Find something <ArrowRight /></button>
-            </div>
-          </motion.div>
-
-          <div className="hero-art">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <span className="art-number">02.</span>
-            <span className="art-caption">THE OBJECTS<br />WE LEAVE BEHIND.</span>
-            <div className="scene">
-              {show3D ? (
-                <Suspense fallback={<div className="scene-fallback"><Armchair size={130} /></div>}>
-                  <Scene />
-                </Suspense>
-              ) : (
-                <div className="scene-fallback"><BookOpen size={85} /><Armchair size={145} /><Gift size={85} /></div>
-              )}
-            </div>
-            <div className="round-stamp"><Recycle size={34} /><span>USE. REUSE.<br />REPEAT.</span></div>
-            <div className="scene-controls">
-              <span>{show3D ? "MOVE TO EXPLORE" : "STATIC EXPERIENCE"}</span>
-              <button onClick={() => setShow3D(!show3D)}>{show3D ? "3D OFF" : "3D ON"}</button>
-            </div>
-          </div>
-
-          <div className="hero-bottom"><span>01 / THE BEGINNING</span><a href="#discover">SCROLL TO DISCOVER <ArrowRight size={15} /></a></div>
-        </section>
-
-        <div className="ticker" aria-label="Give more, waste less">
-          <div aria-hidden="true">
-            {Array.from({ length: 4 }, (_, i) => <span key={i}>GIVE MORE <Sparkles /> WASTE LESS <Sparkles /> GOOD GOES ROUND <Sparkles /> </span>)}
-          </div>
-        </div>
-
-
+        <LivingHero onGive={() => openListing("donation")} onFind={() => discover()} onNeed={() => openListing("request")} onCategory={name => { discover(); setCategory(name); }} />
         <section className="give-ideas" id="give-ideas">
           <div className="section-tag">00 / WHAT CAN YOU GIVE?</div>
 
           <div className="section-heading">
-            <h2>Things with value.<br /><em>Stories worth passing on.</em></h2>
+            <h2>A little shelf of<br /><em>possibilities.</em></h2>
             <p>
-              Even when the community is quiet, SecondLife should still show people
-              the kinds of useful things they can give. Start with what you already have.
+              Start with what you already have. A useful object can make a real difference to someone else.
             </p>
           </div>
 
@@ -541,7 +502,7 @@ export default function App() {
         <section className="discover" id="discover">
           <div className="section-tag">01 / THE GOOD STUFF</div>
           <div className="section-heading">
-            <h2>Old things.<br /><em>New beginnings.</em></h2>
+            <h2>The community<br /><em>noticeboard.</em></h2>
             <p>Discover belongings looking for another home. No price tags. Just people helping people.</p>
           </div>
 
@@ -686,7 +647,7 @@ export default function App() {
         <section className="request-section">
           <div>
             <div className="section-tag">02 / IT IS OKAY TO ASK.</div>
-            <h2>Need<br />something<span>?</span></h2>
+            <h2>It is okay<br />to <em>ask.</em></h2>
           </div>
           <div className="request-copy">
             <Heart size={48} strokeWidth={1.4} />
@@ -695,9 +656,13 @@ export default function App() {
           </div>
         </section>
 
+        <section className="living-exhibition" aria-label="Objects worth saving">
+          <div><span className="section-tag">03 / THE OBJECT ROOM</span><h2>Not just things.<br/><em>Little histories.</em></h2><p>Explore familiar objects that deserve another home.</p><button className="button lime" onClick={() => setShow3D(!show3D)}>{show3D ? "Pause 3D" : "Explore in 3D"}</button></div>
+          <div className="living-stage">{show3D ? <Suspense fallback={<Armchair size={90}/>}><Scene /></Suspense> : <div className="living-static"><BookOpen size={65}/><Armchair size={95}/><Gift size={65}/></div>}</div>
+        </section>
         <section className="mission" id="mission">
           <div className="section-tag">03 / SMALL ACTS. BIG CHANGE.</div>
-          <h2>Less stuff.<br />More <em>humanity.</em></h2>
+          <h2>A little more<br /><em>human.</em></h2>
           <div className="mission-grid">
             <div><Gift size={36} /><strong>01.</strong><h3>Give what you can.</h3><p>Pass on usable belongings instead of throwing them away.</p></div>
             <div><Heart size={36} /><strong>02.</strong><h3>Receive with dignity.</h3><p>Everyone deserves access to the things they need.</p></div>
@@ -707,7 +672,7 @@ export default function App() {
       </main>
 
       <footer>
-        <div className="footer-logo">secondlife.</div>
+        <div className="footer-logo">secondlife.<p>Good things go round. Keep them going.</p></div>
         <div className="footer-bottom"><span>2026 / SECOND LIFE PROJECT</span><span>BUILT FOR PEOPLE. NOT PROFIT.</span><a href="#">BACK TO TOP <ArrowUpRight size={15} /></a></div>
       </footer>
 
@@ -850,3 +815,5 @@ export default function App() {
   );
 }
 
+
+import "./LivingTheme.css";

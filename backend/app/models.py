@@ -255,3 +255,23 @@ Connection.confirmations = relationship(
     ExchangeConfirmation,
     cascade="all, delete-orphan"
 )
+
+
+class NotificationRead(Base):
+    __tablename__ = "notification_reads"
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    event_key = Column(
+        String(120),
+        primary_key=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )

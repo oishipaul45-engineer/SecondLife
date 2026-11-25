@@ -1,0 +1,245 @@
+
+.sl-notification-bell {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 41px;
+  height: 41px;
+  border: 1px solid #bbc4af;
+  border-radius: 50%;
+  background: #e4eadb;
+  color: #232822;
+  flex-shrink: 0;
+  transition: transform .25s, background .25s;
+}
+
+.sl-notification-bell:hover {
+  transform: rotate(-8deg);
+  background: #c8d5b9;
+}
+
+.sl-unread-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  background: #536b49;
+  color: white;
+  border: 2px solid #f5f3eb;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.sl-notification-overlay {
+  z-index: 185;
+}
+
+.sl-notification-panel {
+  width: min(100%, 590px);
+  background: #f5f3eb;
+  color: #232822;
+  border: 1px solid #bbc4af;
+  border-radius: 18px;
+  padding: 32px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+.sl-notification-panel h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+  margin: 20px 0;
+}
+
+.sl-notification-panel h2 em {
+  color: #61754b;
+}
+
+.sl-notification-intro {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #626b5c;
+}
+
+.sl-notification-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+  margin-top: 20px;
+  border-block: 1px solid #c7c9b9;
+  font-size: 11px;
+}
+
+.sl-notification-toolbar strong {
+  margin-right: auto;
+}
+
+.sl-notification-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #536b49;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sl-notification-toolbar button:disabled {
+  opacity: .45;
+}
+
+.sl-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+}
+
+.sl-notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  background: #fffdf6;
+  border: 1px solid #c7c9b9;
+  border-radius: 12px;
+  color: #232822;
+  transition: background .2s, transform .2s;
+}
+
+.sl-notification-item:hover {
+  background: #e8ecdf;
+  transform: translateY(-2px);
+}
+
+.sl-notification-item.read {
+  background: #ecece4;
+}
+
+.sl-notification-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #c8d5b9;
+}
+
+.sl-notification-icon.message {
+  background: #ddd6f4;
+}
+
+.sl-notification-icon.accepted {
+  background: #efc6a2;
+}
+
+.sl-notification-icon.completed {
+  background: #e9dfad;
+}
+
+.sl-notification-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sl-notification-content strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sl-notification-content p {
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 7px 0;
+  color: #626b5c;
+}
+
+.sl-notification-content small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: #536b49;
+}
+
+.sl-notification-dot {
+  width: 8px;
+  height: 8px;
+  background: #61754b;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.sl-notification-empty {
+  text-align: center;
+  padding: 45px 20px;
+  color: #536b49;
+}
+
+.sl-notification-empty h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 27px;
+  margin: 18px 0;
+}
+
+.sl-notification-empty p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.sl-notification-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 0;
+  border-top: 1px solid #c7c9b9;
+  color: #61754b;
+  font-family: 'Caveat', cursive;
+  font-size: 21px;
+}
+
+@media(max-width: 600px) {
+  .sl-notification-panel {
+    padding: 22px;
+  }
+
+  .sl-notification-item {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .sl-notification-bell {
+    width: 35px;
+    height: 35px;
+  }
+
+  .sl-notification-icon {
+    width: 35px;
+    height: 35px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .sl-notification-bell,
+  .sl-notification-item {
+    transition: none;
+  }
+}
