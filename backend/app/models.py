@@ -216,3 +216,42 @@ Listing.connections = relationship(
     cascade="all, delete-orphan",
     back_populates="listing"
 )
+
+
+
+class ExchangeConfirmation(Base):
+    __tablename__ = "exchange_confirmations"
+
+    id = Column(Integer, primary_key=True)
+
+    connection_id = Column(
+        Integer,
+        ForeignKey("connections.id"),
+        nullable=False,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "connection_id",
+            "user_id",
+            name="uq_exchange_confirmation"
+        ),
+    )
+
+
+Connection.confirmations = relationship(
+    ExchangeConfirmation,
+    cascade="all, delete-orphan"
+)

@@ -15,6 +15,7 @@ import type {
 } from "../services/api";
 
 import "./CommunityPanel.css";
+import ExchangeConfirmation from "./ExchangeConfirmation";
 
 type Props = {
   user: User;
@@ -304,6 +305,14 @@ export default function CommunityPanel({
               <span>{current.status.toUpperCase()}</span>
             </div>
 
+            {(current.status === "accepted" || current.status === "completed") && (
+              <ExchangeConfirmation
+                key={current.id}
+                id={current.id}
+                onCompleted={() => { void refresh(); }}
+              />
+            )}
+
             <div className="sl-chat">
               <div className="sl-original-note">
                 <small>ORIGINAL REQUEST</small>
@@ -439,7 +448,7 @@ export default function CommunityPanel({
                   )}
 
                   {(c.status === "accepted" ||
-                    c.status === "cancelled") && (
+                    c.status === "cancelled" || c.status === "completed") && (
                       <button disabled={busy} onClick={() => {
                         setMessages([]);
                         setDraft("");

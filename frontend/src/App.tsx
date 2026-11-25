@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
 import AuthPanel from "./components/AuthPanel";
 import CommunityPanel from "./components/CommunityPanel";
+import ImpactPanel from "./components/ImpactPanel";
+import { Gift as ImpactGift } from "lucide-react";
 import { MessageCircle } from "lucide-react";
 import EditListingPanel from "./components/EditListingPanel";
 import { MoreVertical, Pencil, Trash2, Archive, RotateCcw } from "lucide-react";
@@ -99,6 +101,7 @@ export default function App() {
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [impactOpen, setImpactOpen] = useState(false);
   const [connectItem, setConnectItem] = useState<Item | null>(null);
   const [editing, setEditing] = useState<Item | null>(null);
   const [menu, setMenu] = useState(false);
@@ -119,6 +122,7 @@ export default function App() {
     }
 
     function expire() {
+      setImpactOpen(false);
       setCommunityOpen(false);
       setConnectItem(null);
       setEditing(null);
@@ -250,6 +254,7 @@ export default function App() {
   }
 
   function signOut() {
+    setImpactOpen(false);
     setCommunityOpen(false);
     setConnectItem(null);
     setEditing(null);
@@ -399,6 +404,16 @@ export default function App() {
           <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
         </nav>
         <div className="nav-actions">
+          {user && (
+            <button
+              className="sl-impact-trigger"
+              aria-label="My impact"
+              onClick={() => setImpactOpen(true)}
+            >
+              <ImpactGift size={20} />
+              <span>My impact</span>
+            </button>
+          )}
           <button
             className="sl-community-trigger"
             aria-label="Community inbox"
@@ -697,6 +712,13 @@ export default function App() {
       </footer>
 
       <AnimatePresence>
+        {impactOpen && user && (
+          <ImpactPanel
+            key="my-impact"
+            onClose={() => setImpactOpen(false)}
+          />
+        )}
+
         {communityOpen && user && (
           <CommunityPanel
             key={connectItem ? `connect-${connectItem.id}` : "inbox"}
@@ -705,6 +727,7 @@ export default function App() {
             onClose={() => {
               setCommunityOpen(false);
               setConnectItem(null);
+              refreshListings().catch(err => setToast(err.message));
             }}
             onSent={() => {
               setCommunityOpen(false);

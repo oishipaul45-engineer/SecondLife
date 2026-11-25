@@ -288,7 +288,7 @@ export type Connection = {
   receiver_name: string;
   direction: "incoming" | "outgoing";
   note: string;
-  status: "pending" | "accepted" | "declined" | "cancelled";
+  status: "pending" | "accepted" | "declined" | "cancelled" | "completed";
   created_at: string;
 };
 
@@ -333,5 +333,46 @@ export const communityApi = {
         body: JSON.stringify({ content })
       }
     );
+  }
+};
+
+
+
+export type ExchangeStatus = {
+  connection_id: number;
+  status: string;
+  donor_confirmed: boolean;
+  recipient_confirmed: boolean;
+  my_confirmed: boolean;
+  my_role: "donor" | "recipient";
+};
+
+export type Impact = {
+  given: number;
+  received: number;
+  people_helped: number;
+  completed: number;
+  history: {
+    id: number;
+    title: string;
+    direction: "given" | "received";
+    category: string;
+  }[];
+};
+
+export const impactApi = {
+  status(id: number) {
+    return request<ExchangeStatus>(`/impact/connections/${id}`);
+  },
+
+  confirm(id: number) {
+    return request<ExchangeStatus>(
+      `/impact/connections/${id}/confirm`,
+      { method: "POST" }
+    );
+  },
+
+  me() {
+    return request<Impact>("/impact/me");
   }
 };

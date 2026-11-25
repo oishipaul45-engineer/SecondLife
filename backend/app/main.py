@@ -304,6 +304,17 @@ def update_status(
             detail="You do not own this listing."
         )
 
+    from .models import Connection
+
+    if data.available and db.query(Connection).filter(
+        Connection.listing_id == listing_id,
+        Connection.status == "completed"
+    ).first():
+        raise HTTPException(
+            409,
+            "Completed donations cannot be reopened."
+        )
+
     listing.available = data.available
 
     db.commit()
@@ -337,6 +348,17 @@ def delete_listing(
             detail="You do not own this listing."
         )
 
+    from .models import Connection
+
+    if db.query(Connection).filter(
+        Connection.listing_id == listing_id,
+        Connection.status.in_(["accepted", "completed"])
+    ).first():
+        raise HTTPException(
+            409,
+            "Active or completed exchanges cannot be deleted."
+        )
+
     db.delete(listing)
     db.commit()
 
@@ -351,3 +373,9 @@ app.include_router(image_router)
 from .community_routes import router as community_router
 
 app.include_router(community_router)
+
+
+
+from .impact_routes import router as impact_router
+
+app.include_router(impact_router)

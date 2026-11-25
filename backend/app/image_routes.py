@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Depends, Form, File, UploadFile
+from fastapi import APIRouter, Depends, Form, File, UploadFile
 from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 from pydantic import ValidationError
@@ -131,6 +131,17 @@ def edit_listing(
         raise HTTPException(
             status_code=403,
             detail="You do not own this listing."
+        )
+
+    from .models import Connection
+
+    if db.query(Connection).filter(
+        Connection.listing_id == listing_id,
+        Connection.status == "completed"
+    ).first():
+        raise HTTPException(
+            409,
+            "Completed listings cannot be edited."
         )
 
     try:

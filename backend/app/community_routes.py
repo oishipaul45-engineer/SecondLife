@@ -100,7 +100,7 @@ def connect(
 
     accepted = db.query(Connection).filter(
         Connection.listing_id == listing.id,
-        Connection.status == "accepted"
+        Connection.status.in_(["accepted", "completed"])
     ).first()
 
     if accepted:
@@ -161,6 +161,12 @@ def update_connection(
 
         if old_status != "pending":
             raise HTTPException(409, "This request has already been handled.")
+
+        if data.action == "accept" and db.query(Connection).filter(
+            Connection.listing_id == c.listing_id,
+            Connection.status == "completed"
+        ).first():
+            raise HTTPException(409, "This exchange is already completed.")
 
         if data.action == "accept" and not c.listing.available:
             raise HTTPException(409, "This listing is closed.")
