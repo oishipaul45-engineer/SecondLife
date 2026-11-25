@@ -323,3 +323,46 @@ class CommunityReport(Base):
             name="uq_community_report"
         ),
     )
+
+
+class AdminMembership(Base):
+    __tablename__ = "admin_memberships"
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+
+class ModerationAudit(Base):
+    __tablename__ = "moderation_audit"
+
+    id = Column(Integer, primary_key=True)
+
+    admin_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    report_id = Column(
+        Integer,
+        ForeignKey("community_reports.id"),
+        nullable=False
+    )
+
+    previous_status = Column(String(30), nullable=False)
+    new_status = Column(String(30), nullable=False)
+
+    note = Column(Text, nullable=False, default="")
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )

@@ -1,8 +1,29 @@
+
+import {
+  ChevronDown as CleanChevron,
+  UserRound as CleanUser,
+  Package as CleanPackage,
+  BookOpen as CleanBook,
+  LogOut as CleanLogout,
+  HandHeart as CleanHandHeart
+} from "lucide-react";
+
+import "./CleanNavigation.css";
+
+function closeCleanMenu(element: HTMLElement) {
+  const menu = element.closest("details");
+
+  if (menu instanceof HTMLDetailsElement) {
+    menu.open = false;
+  }
+}
+
 import { useEffect, useState, lazy, Suspense } from "react";
 import type { FormEvent } from "react";
 import { ArrowUpRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
+import StewardRoom from "./components/StewardRoom";
 import LocalDiscovery from "./components/LocalDiscovery";
 import { Compass as LocalCompass } from "lucide-react";
 import LeafCursor from "./components/LeafCursor";
@@ -417,101 +438,207 @@ export default function App() {
 
 
       <LeafCursor />
-      <header className="navbar">
-        <a className="brand" href="#">
-          second<span>life.</span><sup>02</sup>
+      <header className="navbar sl-clean-nav">
+
+  <a className="brand" href="#">
+    second<span>life.</span>
+  </a>
+
+  <nav className={menu ? "navigation open" : "navigation"}>
+
+    <button onClick={() => discover()}>
+      Discover
+    </button>
+
+    <details className="sl-clean-dropdown">
+
+      <summary>
+        Community <CleanChevron size={14} />
+      </summary>
+
+      <div className="sl-clean-popover">
+
+        <small>EXPLORE THE COLLECTIVE</small>
+
+        {user && (
+          <>
+            <button onClick={e => {
+              closeCleanMenu(e.currentTarget);
+              setLocalOpen(true);
+            }}>
+              <LocalCompass size={19} />
+              Around You
+            </button>
+
+            <button onClick={e => {
+              closeCleanMenu(e.currentTarget);
+              setMatchingOpen(true);
+            }}>
+              <MatchSparkles size={19} />
+              Smart Matches
+            </button>
+          </>
+        )}
+
+        <button onClick={e => {
+          closeCleanMenu(e.currentTarget);
+          discover("request");
+        }}>
+          <CleanHandHeart size={19} />
+          Community needs
+        </button>
+
+        {user && (
+          <button onClick={e => {
+            closeCleanMenu(e.currentTarget);
+            setCareTarget(null);
+            setCareOpen(true);
+          }}>
+            <ShieldCheck size={19} />
+            Community Care
+          </button>
+        )}
+
+        <a href="#mission" onClick={e => {
+          closeCleanMenu(e.currentTarget);
+          setMenu(false);
+        }}>
+          <CleanBook size={19} />
+          Our mission
         </a>
-        <nav className={menu ? "navigation open" : "navigation"}>
-          <button onClick={() => discover()}>Discover</button>
-          <button onClick={() => discover("request")}>Community needs</button>
-          <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
-        </nav>
-        <div className="nav-actions">
-          {user && (
-            <button
-              className="sl-local-trigger"
-              aria-label="Around You"
-              title="Around You"
-              onClick={() => setLocalOpen(true)}
-            >
-              <LocalCompass size={21} />
-              <span>Around You</span>
-            </button>
-          )}
-          {user && (
-            <button
-              className="sl-match-trigger"
-              aria-label="Smart matches"
-              title="Smart matches"
-              onClick={() => setMatchingOpen(true)}
-            >
-              <MatchSparkles size={21} />
-              <span>Matches</span>
-            </button>
-          )}
-          {user && (
-            <button
-              className="sl-care-trigger"
-              aria-label="Community Care"
-              title="Community Care"
-              onClick={() => {
-                setCareTarget(null);
-                setCareOpen(true);
-              }}
-            >
-              <ShieldCheck size={22} />
-            </button>
-          )}
-          {user && (
-            <Notifications
-              key={user.id}
-              onOpenInbox={() => openCommunity()}
-            />
-          )}
-          {user && (
-            <button
-              className="sl-impact-trigger"
-              aria-label="My impact"
-              onClick={() => setImpactOpen(true)}
-            >
-              <ImpactGift size={20} />
-              <span>My impact</span>
-            </button>
-          )}
-          <button
-            className="sl-community-trigger"
-            aria-label="Community inbox"
-            title="Community inbox"
-            onClick={() => openCommunity()}
-          >
-            <MessageCircle size={21} />
-            <span>Inbox</span>
-          </button>
-          {user ? (
-            <div className="sl-account">
-              <button
-                className="sl-account-name"
-                onClick={() => discover("mine")}
-                title="My listings"
-              >
-                {user.full_name.split(" ")[0]}
-              </button>
-              <button className="sl-signout" onClick={signOut}>Sign out</button>
+
+      </div>
+
+    </details>
+
+  </nav>
+
+  <div className="nav-actions">
+
+    {user && (
+      <Notifications
+        key={user.id}
+        onOpenInbox={() => openCommunity()}
+      />
+    )}
+
+    <button
+      className="sl-clean-icon"
+      aria-label="Community inbox"
+      title="Inbox"
+      onClick={() => openCommunity()}
+    >
+      <MessageCircle size={22} strokeWidth={1.7} />
+    </button>
+
+    {user ? (
+      <details className="sl-clean-dropdown sl-clean-account">
+
+        <summary
+          className="sl-clean-avatar"
+          aria-label="Account menu"
+        >
+          <CleanUser size={20} />
+          <CleanChevron size={13} />
+        </summary>
+
+        <div className="sl-clean-popover">
+
+          <div className="sl-clean-profile">
+            <div className="sl-clean-initial">
+              {user.full_name.charAt(0).toUpperCase()}
             </div>
-          ) : (
-            <button className="sl-signin" onClick={() => setAuthOpen(true)}>
-              Sign in <ArrowUpRight size={15} />
-            </button>
-          )}
-          <button className="saved-button" aria-label="Saved items" onClick={() => discover("saved")}>
-            <Heart size={21} /> <span>{saved.length}</span>
+
+            <div>
+              <strong>{user.full_name}</strong>
+              <small>GOOD COLLECTIVE MEMBER</small>
+            </div>
+          </div>
+
+          <div className="sl-clean-rule" />
+
+          <button onClick={e => {
+            closeCleanMenu(e.currentTarget);
+            discover("mine");
+          }}>
+            <CleanPackage size={19} />
+            My listings
           </button>
-          <button className="nav-give" onClick={() => openListing("donation")}>Give something <ArrowUpRight size={17} /></button>
-          <button className="menu-button" aria-label="Toggle menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            {menu ? <X /> : <Menu />}
+
+          <button onClick={e => {
+            closeCleanMenu(e.currentTarget);
+            setImpactOpen(true);
+          }}>
+            <ImpactGift size={19} />
+            My impact
           </button>
+
+          <button onClick={e => {
+            closeCleanMenu(e.currentTarget);
+            discover("saved");
+          }}>
+            <Heart size={19} />
+            Saved items ({saved.length})
+          </button>
+
+          <div className="sl-clean-admin">
+            <StewardRoom
+              key={user.id}
+              userId={user.id}
+            />
+          </div>
+
+          <div className="sl-clean-rule" />
+
+          <button onClick={e => {
+            closeCleanMenu(e.currentTarget);
+            signOut();
+          }}>
+            <CleanLogout size={19} />
+            Sign out
+          </button>
+
         </div>
-      </header>
+
+      </details>
+    ) : (
+      <>
+        <button
+          className="sl-signin"
+          onClick={() => setAuthOpen(true)}
+        >
+          Sign in
+        </button>
+
+        <button
+          className="sl-clean-icon"
+          aria-label="Saved items"
+          onClick={() => discover("saved")}
+        >
+          <Heart size={20} />
+        </button>
+      </>
+    )}
+
+    <button
+      className="nav-give"
+      onClick={() => openListing("donation")}
+    >
+      Give something <ArrowUpRight size={17} />
+    </button>
+
+    <button
+      className="menu-button"
+      aria-label="Toggle navigation"
+      aria-expanded={menu}
+      onClick={() => setMenu(!menu)}
+    >
+      {menu ? <X /> : <Menu />}
+    </button>
+
+  </div>
+
+</header>
 
       <main>
         <LivingHero onGive={() => openListing("donation")} onFind={() => discover()} onNeed={() => openListing("request")} onCategory={name => { discover(); setCategory(name); }} />

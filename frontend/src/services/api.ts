@@ -471,3 +471,66 @@ export const matchingApi = {
     return request<MatchFeed>("/matching/me");
   }
 };
+
+
+export type AdminOverview = {
+  members: number;
+  active_listings: number;
+  donations: number;
+  requests: number;
+  completed: number;
+  pending_reports: number;
+};
+
+export type AdminReport = {
+  id: number;
+  target_id: number;
+  target_type: string;
+  target_name: string;
+  reason: string;
+  details: string;
+  status: string;
+  created_at: string;
+};
+
+export type AdminAudit = {
+  id: number;
+  admin_id: number;
+  report_id: number;
+  previous_status: string;
+  new_status: string;
+  note: string;
+  created_at: string;
+};
+
+export const adminApi = {
+  access() {
+    return request<{ allowed: boolean }>("/admin/access");
+  },
+
+  overview() {
+    return request<AdminOverview>("/admin/overview");
+  },
+
+  reports() {
+    return request<AdminReport[]>("/admin/reports");
+  },
+
+  audit() {
+    return request<AdminAudit[]>("/admin/audit");
+  },
+
+  review(
+    id: number,
+    status: "resolved" | "dismissed",
+    note: string
+  ) {
+    return request<{ success: boolean }>(
+      `/admin/reports/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status, note })
+      }
+    );
+  }
+};

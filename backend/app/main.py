@@ -53,7 +53,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://localhost:5174"
+
     ],
     allow_credentials=False,
     allow_methods=["*"],
@@ -394,3 +398,8 @@ app.include_router(safety_router)
 from .matching_routes import router as matching_router
 
 app.include_router(matching_router)
+
+
+from .admin_routes import router as admin_router
+
+app.include_router(admin_router)
