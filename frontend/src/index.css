@@ -1,0 +1,36 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Manrope', sans-serif;
+  color: #22221f;
+  background: #f4edda;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #f4edda;
+  --ink: #22221f;
+  --blue: #3445df;
+  --orange: #ff5735;
+  --lime: #d9ef53;
+  --mono: 'Space Mono', monospace;
+  --display: 'Space Grotesk', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #ff5735;
+  outline-offset: 4px;
+}
+::selection { background: var(--blue); color: white; }
+img, svg { vertical-align: middle; }
+h1, h2, h3, p { margin: 0; }
+button { border: 0; }
+#root { width: 100%; overflow: clip; }
+

@@ -1,0 +1,15 @@
+﻿node_modules/
+dist/
+backups/
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+*.log
+.vscode/
+.DS_Store
