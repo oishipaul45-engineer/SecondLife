@@ -8,7 +8,6 @@
 
 [![Live website](https://img.shields.io/badge/Explore-SecondLife-536B49?style=for-the-badge&logo=vercel&logoColor=white)](https://secondlife-web-iota.vercel.app/)
 [![API](https://img.shields.io/badge/FastAPI-API_docs-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://second-life-gilt-eight.vercel.app/docs)
-[![Status](https://img.shields.io/badge/Status-Hosted_testing-E8AF78?style=for-the-badge)](#-project-status)
 
 [Overview](#-the-idea) · [Features](#-what-you-can-do) · [Architecture](#-architecture) · [Setup](#-run-locally) · [API](#-api-reference) · [Roadmap](#-project-status)
 
@@ -55,6 +54,10 @@ SecondLife combines editorial typography, a warm paper palette, an interactive c
 | 🔐 Steward Room | Administrator-only reports, member and listing restriction controls, and audit history. |
 
 Features above have been implemented during development; hosted end-to-end verification is still in progress. Together approval is platform review, not independent certification of an organisation.
+
+<img src="docs/readme/feature-journey.svg" alt="Illustrated four-step community experience: give and request, find a match, connect safely, see your impact" width="100%" />
+
+*Concept illustration of the community workflow, not a screenshot.*
 
 ## 🔄 How an exchange works
 
