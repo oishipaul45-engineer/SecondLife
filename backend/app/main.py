@@ -389,3 +389,8 @@ app.include_router(notification_router)
 from .safety_routes import router as safety_router
 
 app.include_router(safety_router)
+
+
+from .matching_routes import router as matching_router
+
+app.include_router(matching_router)

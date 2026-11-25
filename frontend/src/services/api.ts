@@ -446,3 +446,28 @@ export const safetyApi = {
     });
   }
 };
+
+
+export type SmartMatch = {
+  score: number;
+  reasons: string[];
+  listing: Listing;
+};
+
+export type MatchGroup = {
+  source_id: number;
+  source_title: string;
+  source_kind: "donation" | "request";
+  matches: SmartMatch[];
+};
+
+export type MatchFeed = {
+  groups: MatchGroup[];
+  total: number;
+};
+
+export const matchingApi = {
+  mine() {
+    return request<MatchFeed>("/matching/me");
+  }
+};

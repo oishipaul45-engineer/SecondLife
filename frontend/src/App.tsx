@@ -3,10 +3,14 @@ import type { FormEvent } from "react";
 import { ArrowUpRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
+import LocalDiscovery from "./components/LocalDiscovery";
+import { Compass as LocalCompass } from "lucide-react";
 import LeafCursor from "./components/LeafCursor";
 import LivingHero from "./components/LivingHero";
 import AuthPanel from "./components/AuthPanel";
 import CommunityPanel from "./components/CommunityPanel";
+import SmartMatching from "./components/SmartMatching";
+import { Sparkles as MatchSparkles } from "lucide-react";
 import CommunityCare from "./components/CommunityCare";
 import type { CareTarget } from "./components/CommunityCare";
 import { ShieldCheck, Flag } from "lucide-react";
@@ -107,6 +111,8 @@ export default function App() {
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const [matchingOpen, setMatchingOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(false);
   const [careTarget, setCareTarget] = useState<CareTarget | null>(null);
   const [impactOpen, setImpactOpen] = useState(false);
@@ -130,6 +136,8 @@ export default function App() {
     }
 
     function expire() {
+    setLocalOpen(false);
+      setMatchingOpen(false);
       setCareOpen(false);
       setCareTarget(null);
       setImpactOpen(false);
@@ -264,6 +272,8 @@ export default function App() {
   }
 
   function signOut() {
+    setLocalOpen(false);
+    setMatchingOpen(false);
     setCareOpen(false);
     setCareTarget(null);
     setImpactOpen(false);
@@ -417,6 +427,28 @@ export default function App() {
           <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
         </nav>
         <div className="nav-actions">
+          {user && (
+            <button
+              className="sl-local-trigger"
+              aria-label="Around You"
+              title="Around You"
+              onClick={() => setLocalOpen(true)}
+            >
+              <LocalCompass size={21} />
+              <span>Around You</span>
+            </button>
+          )}
+          {user && (
+            <button
+              className="sl-match-trigger"
+              aria-label="Smart matches"
+              title="Smart matches"
+              onClick={() => setMatchingOpen(true)}
+            >
+              <MatchSparkles size={21} />
+              <span>Matches</span>
+            </button>
+          )}
           {user && (
             <button
               className="sl-care-trigger"
@@ -714,6 +746,33 @@ export default function App() {
             onClose={() => {
               setCareOpen(false);
               setCareTarget(null);
+            }}
+          />
+        )}
+
+        {matchingOpen && user && (
+          <SmartMatching
+            key="smart-matching"
+            onClose={() => setMatchingOpen(false)}
+            onSelect={item => {
+              setMatchingOpen(false);
+              setSelected(item);
+            }}
+            onCreate={kind => {
+              setMatchingOpen(false);
+              openListing(kind);
+            }}
+          />
+        )}
+
+        {localOpen && user && (
+          <LocalDiscovery
+            items={items}
+            userId={user.id}
+            onClose={() => setLocalOpen(false)}
+            onSelect={item => {
+              setLocalOpen(false);
+              setSelected(item);
             }}
           />
         )}
