@@ -679,3 +679,132 @@ footer { background: var(--orange); padding: 40px 5% 25px; border-top: 1px solid
     scroll-behavior: auto !important;
   }
 }
+/* SecondLife account and API integration */
+
+.sl-signin {
+  background: transparent;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.sl-signin:hover {
+  color: var(--blue);
+}
+
+.sl-account {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sl-account-name {
+  background: var(--lime);
+  border: 1px solid var(--ink);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sl-signout {
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+}
+
+.sl-loading {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 40px 0;
+  animation: sl-breathe 1.5s infinite alternate;
+}
+
+@keyframes sl-breathe {
+  from { opacity: .5; }
+  to { opacity: 1; }
+}
+
+.sl-api-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px;
+  background: #ffe0d4;
+  border: 1px solid var(--ink);
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.sl-api-error button {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 9px 15px;
+}
+
+.sl-owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--ink);
+  padding-top: 18px;
+  margin-top: 20px;
+}
+
+.sl-owner-actions button {
+  padding: 11px 14px;
+  border: 1px solid var(--ink);
+  background: var(--lime);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sl-owner-actions button:last-child {
+  background: var(--orange);
+}
+
+.modal button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+@media (max-width: 1200px) {
+  .navbar { gap: 12px; }
+  .nav-actions { gap: 10px; }
+  .navigation { gap: 12px; }
+}
+
+@media (max-width: 500px) {
+  .sl-account-name {
+    max-width: 70px;
+    padding: 7px;
+    font-size: 10px;
+  }
+
+  .sl-account {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sl-signout {
+    font-size: 9px;
+  }
+
+  .sl-signin {
+    font-size: 11px;
+  }
+
+  .sl-signin svg {
+    display: none;
+  }
+}

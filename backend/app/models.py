@@ -1,0 +1,77 @@
+﻿from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    ForeignKey,
+    DateTime,
+    Boolean
+)
+
+from sqlalchemy.orm import relationship
+
+from .database import Base
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    full_name = Column(String(100), nullable=False)
+
+    email = Column(
+        String(255),
+        unique=True,
+        index=True,
+        nullable=False
+    )
+
+    password_hash = Column(String(255), nullable=False)
+
+    location = Column(String(100), default="", nullable=False)
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    listings = relationship(
+        "Listing",
+        back_populates="owner",
+        cascade="all, delete-orphan"
+    )
+
+
+class Listing(Base):
+    __tablename__ = "listings"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    owner_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
+        index=True
+    )
+
+    title = Column(String(100), nullable=False)
+
+    category = Column(String(50), nullable=False, index=True)
+
+    condition = Column(String(50), nullable=False)
+
+    location = Column(String(100), nullable=False)
+
+    description = Column(Text, nullable=False)
+
+    kind = Column(String(20), nullable=False, index=True)
+
+    available = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    owner = relationship("User", back_populates="listings")
