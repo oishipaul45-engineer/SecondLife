@@ -1,3 +1,4 @@
+import EnforcementPanel from "./components/EnforcementPanel";
 
 import {
   ChevronDown as CleanChevron,
@@ -23,6 +24,8 @@ import type { FormEvent } from "react";
 import { ArrowUpRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
+import Together from "./components/Together";
+import { HandHeart as TogetherIcon } from "lucide-react";
 import StewardRoom from "./components/StewardRoom";
 import LocalDiscovery from "./components/LocalDiscovery";
 import { Compass as LocalCompass } from "lucide-react";
@@ -132,6 +135,7 @@ export default function App() {
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [togetherOpen, setTogetherOpen] = useState(false);
   const [localOpen, setLocalOpen] = useState(false);
   const [matchingOpen, setMatchingOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(false);
@@ -157,6 +161,7 @@ export default function App() {
     }
 
     function expire() {
+    setTogetherOpen(false);
     setLocalOpen(false);
       setMatchingOpen(false);
       setCareOpen(false);
@@ -293,6 +298,7 @@ export default function App() {
   }
 
   function signOut() {
+    setTogetherOpen(false);
     setLocalOpen(false);
     setMatchingOpen(false);
     setCareOpen(false);
@@ -461,6 +467,23 @@ export default function App() {
         <small>EXPLORE THE COLLECTIVE</small>
 
         {user && (
+          <button onClick={event => {
+            const dropdown = event.currentTarget.closest("details");
+
+            if (dropdown instanceof HTMLDetailsElement) {
+              dropdown.open = false;
+            }
+
+            setMenu(false);
+            setTogetherOpen(true);
+          }}>
+            <TogetherIcon size={19} />
+            Together
+          </button>
+        )}
+
+
+        {user && (
           <>
             <button onClick={e => {
               closeCleanMenu(e.currentTarget);
@@ -586,6 +609,7 @@ export default function App() {
               key={user.id}
               userId={user.id}
             />
+<EnforcementPanel key={`enforce-${user.id}`} userId={user.id} />
           </div>
 
           <div className="sl-clean-rule" />
@@ -857,7 +881,20 @@ export default function App() {
       <footer>
         <div className="footer-logo">secondlife.<p>Good things go round. Keep them going.</p></div>
         <div className="footer-bottom"><span>2026 / SECOND LIFE PROJECT</span><span>BUILT FOR PEOPLE. NOT PROFIT.</span><a href="#">BACK TO TOP <ArrowUpRight size={15} /></a></div>
-      </footer>
+      
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "24px",
+          padding: "20px",
+          fontSize: "12px"
+        }}>
+          <a href="/privacy.html">Privacy policy</a>
+          <a href="/terms.html">Terms of use</a>
+          <a href="/guidelines.html">Community guidelines</a>
+        </div>
+</footer>
 
       <AnimatePresence>
         {impactOpen && user && (
@@ -902,6 +939,10 @@ export default function App() {
               setSelected(item);
             }}
           />
+        )}
+
+        {togetherOpen && user && (
+          <Together onClose={() => setTogetherOpen(false)} />
         )}
 
         {communityOpen && user && (

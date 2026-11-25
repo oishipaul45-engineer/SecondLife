@@ -1,0 +1,363 @@
+
+.sl-together-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(35,40,34,.45);
+  backdrop-filter: blur(7px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.sl-together-panel {
+  position: relative;
+  width: min(100%, 1020px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #f5f3eb;
+  color: #232822;
+  border: 1px solid #bbc4af;
+  border-radius: 18px;
+  padding: clamp(24px, 4vw, 48px);
+  box-shadow: 0 25px 80px rgba(35,40,34,.18);
+}
+
+.sl-together-close {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #bbc4af;
+  background: transparent;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.sl-together-emblem {
+  width: 68px;
+  height: 68px;
+  background: #c8d5b9;
+  color: #536b49;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-bottom: 24px;
+}
+
+.sl-together-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: #61754b;
+}
+
+.sl-together-panel h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(37px, 6vw, 74px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -.06em;
+  margin: 22px 0;
+}
+
+.sl-together-panel h2 em {
+  color: #61754b;
+}
+
+.sl-together-panel p {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.sl-together-intro {
+  color: #626b5c;
+}
+
+.sl-together-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  border-block: 1px solid #bbc4af;
+  padding: 17px 0;
+  margin: 30px 0;
+}
+
+.sl-together-panel button {
+  font-family: inherit;
+}
+
+.sl-together-tabs button,
+.sl-together-record button,
+.sl-together-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 1px solid #bbc4af;
+  border-radius: 30px;
+  background: transparent;
+  color: #232822;
+  font-size: 12px;
+}
+
+.sl-together-tabs button.active {
+  background: #536b49;
+  color: #fff;
+}
+
+.sl-together-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px;
+}
+
+.sl-together-card {
+  background: #fffdf6;
+  border: 1px solid #bbc4af;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 4px 5px 0 #d8dfcc;
+}
+
+.sl-together-art {
+  position: relative;
+  min-height: 165px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #c8d5b9;
+  color: #536b49;
+  overflow: hidden;
+}
+
+.sl-together-card.tone-1 .sl-together-art {
+  background: #ddd6f4;
+  color: #60547b;
+}
+
+.sl-together-card.tone-2 .sl-together-art {
+  background: #e8c3a3;
+  color: #78513e;
+}
+
+.sl-together-card.tone-3 .sl-together-art {
+  background: #e9dfad;
+  color: #706540;
+}
+
+.sl-together-orbit {
+  position: absolute;
+  width: 220px;
+  height: 100px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  opacity: .45;
+}
+
+.sl-together-art > svg {
+  position: relative;
+  filter: drop-shadow(3px 4px 0 rgba(35,40,34,.12));
+  transition: transform .35s ease;
+}
+
+.sl-together-card:hover .sl-together-art > svg {
+  transform: translateY(-6px) rotate(-5deg);
+}
+
+.sl-together-card-body {
+  padding: 22px;
+}
+
+.sl-together-panel small {
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: #61754b;
+}
+
+.sl-together-panel h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(22px, 3vw, 31px);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.sl-together-verified,
+.sl-together-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #536b49;
+}
+
+.sl-together-progress {
+  height: 7px;
+  border-radius: 20px;
+  background: #e4eadb;
+  overflow: hidden;
+  margin: 22px 0 12px;
+}
+
+.sl-together-progress span {
+  display: block;
+  height: 100%;
+  background: #61754b;
+  border-radius: 20px;
+  transition: width .5s ease;
+}
+
+.sl-together-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.sl-together-panel .sl-together-pledged {
+  color: #61754b;
+  font-size: 11px;
+}
+
+.sl-together-panel .sl-together-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 30px;
+  background: #232822;
+  color: #fffdf6;
+  padding: 13px 18px;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.sl-together-panel .sl-together-primary:hover {
+  background: #536b49;
+}
+
+.sl-together-empty {
+  text-align: center;
+  padding: 45px 20px;
+  color: #536b49;
+}
+
+.sl-together-empty .sl-together-primary {
+  max-width: 270px;
+  margin: 24px auto;
+}
+
+.sl-together-form,
+.sl-together-org,
+.sl-together-record {
+  background: #fffdf6;
+  border: 1px solid #bbc4af;
+  border-radius: 12px;
+  padding: 22px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sl-together-org {
+  background: #e4eadb;
+}
+
+.sl-together-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 17px 0;
+}
+
+.sl-together-form input,
+.sl-together-form textarea,
+.sl-together-form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px;
+  font: inherit;
+  color: #232822;
+  background: #f5f3eb;
+  border: 1px solid #bbc4af;
+  border-radius: 7px;
+}
+
+.sl-together-form textarea {
+  resize: vertical;
+}
+
+.sl-together-form-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 15px;
+}
+
+.sl-together-panel button:disabled {
+  opacity: .45;
+}
+
+.sl-together-error,
+.sl-together-success {
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.sl-together-error {
+  background: #f2dfd0;
+  color: #754d38;
+}
+
+.sl-together-success {
+  background: #dce6cf;
+  color: #34432f;
+}
+
+.sl-together-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-top: 1px solid #bbc4af;
+  padding-top: 25px;
+  margin-top: 32px;
+  color: #61754b;
+  font-family: 'Caveat', cursive;
+  font-size: 25px;
+}
+
+@media(max-width: 650px) {
+  .sl-together-overlay {
+    padding: 10px;
+  }
+
+  .sl-together-grid,
+  .sl-together-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-together-panel {
+    padding: 22px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .sl-together-art > svg,
+  .sl-together-progress span {
+    transition: none;
+  }
+}

@@ -366,3 +366,143 @@ class ModerationAudit(Base):
         DateTime(timezone=True),
         default=utc_now
     )
+
+
+class Organisation(Base):
+    __tablename__ = "organisations"
+
+    id = Column(Integer, primary_key=True)
+
+    owner_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        unique=True,
+        nullable=False
+    )
+
+    name = Column(String(150), nullable=False)
+    organisation_type = Column(String(50), nullable=False)
+    description = Column(Text, nullable=False)
+    location = Column(String(150), nullable=False)
+    website = Column(String(250), nullable=False, default="")
+    registration_number = Column(String(100), nullable=False, default="")
+    status = Column(String(20), nullable=False, default="pending")
+    review_note = Column(Text, nullable=False, default="")
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class DonationCampaign(Base):
+    __tablename__ = "donation_campaigns"
+
+    id = Column(Integer, primary_key=True)
+
+    organisation_id = Column(
+        Integer,
+        ForeignKey("organisations.id"),
+        nullable=False,
+        index=True
+    )
+
+    title = Column(String(150), nullable=False)
+    description = Column(Text, nullable=False)
+    category = Column(String(50), nullable=False)
+    location = Column(String(150), nullable=False)
+    target_quantity = Column(Integer, nullable=False)
+    unit = Column(String(40), nullable=False)
+    status = Column(String(20), nullable=False, default="active")
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class CampaignContribution(Base):
+    __tablename__ = "campaign_contributions"
+
+    id = Column(Integer, primary_key=True)
+
+    campaign_id = Column(
+        Integer,
+        ForeignKey("donation_campaigns.id"),
+        nullable=False,
+        index=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    quantity = Column(Integer, nullable=False)
+    note = Column(Text, nullable=False, default="")
+    status = Column(String(20), nullable=False, default="pledged")
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class AccountSuspension(Base):
+    __tablename__ = "account_suspensions"
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    admin_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    reason = Column(Text, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+
+class ListingRestriction(Base):
+    __tablename__ = "listing_restrictions"
+
+    listing_id = Column(
+        Integer,
+        ForeignKey("listings.id"),
+        primary_key=True
+    )
+
+    admin_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    reason = Column(Text, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+
+class EnforcementAudit(Base):
+    __tablename__ = "enforcement_audit"
+
+    id = Column(Integer, primary_key=True)
+
+    admin_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    target_type = Column(String(20), nullable=False)
+    target_id = Column(Integer, nullable=False)
+    action = Column(String(30), nullable=False)
+    reason = Column(Text, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )

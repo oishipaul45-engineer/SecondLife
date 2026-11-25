@@ -534,3 +534,124 @@ export const adminApi = {
     );
   }
 };
+
+
+export type Organisation = {
+  id: number;
+  name: string;
+  organisation_type: string;
+  description: string;
+  location: string;
+  website: string;
+  status: string;
+  registration_number?: string;
+  review_note?: string;
+};
+
+export type Campaign = {
+  id: number;
+  organisation_id: number;
+  organisation: string;
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  unit: string;
+  target_quantity: number;
+  pledged: number;
+  received: number;
+  status: string;
+};
+
+export type Contribution = {
+  id: number;
+  quantity: number;
+  note: string;
+  status: string;
+};
+
+export type OrganisationInput = {
+  name: string;
+  organisation_type: string;
+  description: string;
+  location: string;
+  website: string;
+  registration_number: string;
+};
+
+export type CampaignInput = {
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  target_quantity: number;
+  unit: string;
+};
+
+export const togetherApi = {
+  campaigns() {
+    return request<Campaign[]>("/together/campaigns");
+  },
+
+  organisations() {
+    return request<Organisation[]>("/together/organisations");
+  },
+
+  mine() {
+    return request<Organisation | null>("/together/organisations/me");
+  },
+
+  apply(data: OrganisationInput) {
+    return request<Organisation>("/together/organisations", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  create(data: CampaignInput) {
+    return request<{ id: number; success: boolean }>(
+      "/together/campaigns", {
+        method: "POST",
+        body: JSON.stringify(data)
+      }
+    );
+  },
+
+  contribute(id: number, quantity: number, note: string) {
+    return request<{ id: number; status: string }>(
+      `/together/campaigns/${id}/contribute`, {
+        method: "POST",
+        body: JSON.stringify({ quantity, note })
+      }
+    );
+  },
+
+  contributions(id: number) {
+    return request<Contribution[]>(
+      `/together/campaigns/${id}/contributions`
+    );
+  },
+
+  receive(id: number) {
+    return request<{ success: boolean }>(
+      `/together/contributions/${id}/receive`, {
+        method: "PATCH"
+      }
+    );
+  },
+
+  applications() {
+    return request<Organisation[]>(
+      "/together/admin/applications"
+    );
+  },
+
+  review(id: number, status: "approved" | "rejected", note: string) {
+    return request<{ success: boolean }>(
+      `/together/admin/applications/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, note })
+      }
+    );
+  }
+};

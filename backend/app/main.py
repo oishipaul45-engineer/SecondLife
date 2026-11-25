@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import (
@@ -49,16 +50,27 @@ app = FastAPI(
 )
 
 
+from .security_middleware import SecurityMiddleware
+
+app.add_middleware(SecurityMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174",
-        "http://localhost:5174"
-
-    ],
+    allow_origins=(
+        [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:5174",
+            "http://127.0.0.1:5174"
+        ]
+        + [
+            origin.strip().rstrip("/")
+            for origin in os.getenv(
+                "SECONDLIFE_ALLOWED_ORIGINS", ""
+            ).split(",")
+            if origin.strip()
+        ]
+    ),
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -403,3 +415,16 @@ app.include_router(matching_router)
 from .admin_routes import router as admin_router
 
 app.include_router(admin_router)
+
+
+from .together_routes import router as together_router
+
+app.include_router(together_router)
+
+
+from .moderation_routes import router as moderation_router
+
+app.include_router(moderation_router)
+
+
+from . import enforcement

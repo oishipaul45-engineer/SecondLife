@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 dist/
 backups/
 .env
@@ -13,3 +13,16 @@ __pycache__/
 *.log
 .vscode/
 .DS_Store
+
+
+# SecondLife production hygiene
+*.bak
+*.backup.ps1
+.living-theme-backup
+.unified-theme-backup
+*.sqlite
+*.db-wal
+*.db-shm
+*.db-journal
+*.pem
+*.key

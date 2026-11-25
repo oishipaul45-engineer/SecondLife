@@ -1,4 +1,4 @@
-﻿import os
+import os
 
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
@@ -95,4 +95,16 @@ def get_current_user(
     if user is None:
         raise error
 
+    enforce_account_suspension(db, user)
     return user
+
+
+def enforce_account_suspension(db, user):
+    from .models import AccountSuspension
+    from fastapi import HTTPException
+
+    if db.get(AccountSuspension, user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="This account has been suspended."
+        )
