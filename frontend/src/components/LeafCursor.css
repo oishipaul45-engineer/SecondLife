@@ -1,0 +1,141 @@
+
+/* SecondLife - The Little Leaf */
+
+.sl-leaf-cursor,
+.sl-leaf-particles {
+  display: none;
+}
+
+.cursor-tag {
+  display: none !important;
+}
+
+@media (hover: hover) and (pointer: fine)
+and (prefers-reduced-motion: no-preference) {
+
+  html.sl-leaf-active,
+  html.sl-leaf-active body,
+  html.sl-leaf-active body * {
+    cursor: none !important;
+  }
+
+  html body {
+    cursor: auto;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  .sl-leaf-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 29px;
+    height: 29px;
+    pointer-events: none;
+    z-index: 2147483647;
+    opacity: 0;
+    will-change: transform;
+    transition: opacity .12s ease;
+  }
+
+  .sl-leaf-cursor.visible {
+    opacity: 1;
+  }
+
+  .sl-leaf-art {
+    width: 29px;
+    height: 29px;
+    overflow: visible;
+    transform-origin: 3px 26px;
+    transform: translate(-2px, -26px) rotate(0deg);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(1px 2px 1px rgba(35,40,34,.18));
+  }
+
+  .sl-leaf-fill {
+    fill: #c8d5b9;
+    stroke: #536b49;
+    stroke-width: 1.7;
+    transition: fill .2s;
+  }
+
+  .sl-leaf-veins {
+    stroke: #536b49;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sl-leaf-cursor.interactive .sl-leaf-art {
+    transform: translate(-2px,-26px) rotate(-16deg) scale(1.28);
+  }
+
+  .sl-leaf-cursor.interactive .sl-leaf-fill {
+    fill: #536b49;
+  }
+
+  .sl-leaf-cursor.interactive .sl-leaf-veins {
+    stroke: #edf1e6;
+  }
+
+  .sl-leaf-cursor.pressed .sl-leaf-art {
+    animation: sl-leaf-click .35s ease;
+  }
+
+  .sl-leaf-particles {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2147483646;
+    overflow: hidden;
+  }
+
+  .sl-leaf-particle {
+    position: absolute;
+    width: 9px;
+    height: 14px;
+    background: #9caf88;
+    border-radius: 80% 0 80% 0;
+    pointer-events: none;
+    animation: sl-leaf-fall .65s ease-out forwards;
+  }
+
+  .sl-leaf-particle:nth-child(3n) {
+    background: #e8af78;
+  }
+
+  .sl-leaf-particle:nth-child(3n + 1) {
+    background: #61754b;
+  }
+
+  @keyframes sl-leaf-click {
+    0%, 100% {
+      transform: translate(-2px,-26px) scale(1);
+    }
+
+    40% {
+      transform: translate(-2px,-26px) rotate(-25deg) scale(.75);
+    }
+  }
+
+  @keyframes sl-leaf-fall {
+    from {
+      opacity: .9;
+      transform: translate(0,0) scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform:
+        translate(var(--leaf-dx),var(--leaf-dy))
+        rotate(var(--leaf-rotation))
+        scale(.35);
+    }
+  }
+}

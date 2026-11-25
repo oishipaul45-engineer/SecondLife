@@ -11,6 +11,8 @@ from .database import get_db
 from .models import User, Listing, Connection, CommunityMessage
 from .security import get_current_user
 
+from .safety_routes import ensure_connection_allowed
+
 router = APIRouter(
     prefix="/community",
     tags=["Community"]
@@ -87,6 +89,8 @@ def connect(
     if listing.owner_id == user.id:
         raise HTTPException(400, "This is your own listing.")
 
+    ensure_connection_allowed(db, user.id, listing.owner_id)
+
     existing = db.query(Connection).filter(
         Connection.listing_id == listing.id,
         Connection.sender_id == user.id
@@ -152,6 +156,9 @@ def update_connection(
     db: Session = Depends(get_db)
 ):
     c = authorized(cid, user, db)
+    if data.action == "accept":
+        ensure_connection_allowed(db, c.sender_id, c.receiver_id)
+
     old_status = c.status
 
     if data.action in ("accept", "decline"):
@@ -231,6 +238,8 @@ def send(
     db: Session = Depends(get_db)
 ):
     c = authorized(cid, user, db)
+
+    ensure_connection_allowed(db, c.sender_id, c.receiver_id)
 
     if c.status != "accepted":
         raise HTTPException(

@@ -275,3 +275,51 @@ class NotificationRead(Base):
         DateTime(timezone=True),
         default=utc_now
     )
+
+
+class UserBlock(Base):
+    __tablename__ = "user_blocks"
+
+    blocker_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    blocked_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        primary_key=True
+    )
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+class CommunityReport(Base):
+    __tablename__ = "community_reports"
+
+    id = Column(Integer, primary_key=True)
+
+    reporter_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
+        index=True
+    )
+
+    target_type = Column(String(20), nullable=False)
+    target_id = Column(Integer, nullable=False)
+    reason = Column(String(60), nullable=False)
+    details = Column(Text, nullable=False, default="")
+    status = Column(String(20), nullable=False, default="pending")
+
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "reporter_id",
+            "target_type",
+            "target_id",
+            name="uq_community_report"
+        ),
+    )

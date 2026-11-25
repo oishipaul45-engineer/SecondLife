@@ -384,3 +384,8 @@ app.include_router(impact_router)
 from .notification_routes import router as notification_router
 
 app.include_router(notification_router)
+
+
+from .safety_routes import router as safety_router
+
+app.include_router(safety_router)

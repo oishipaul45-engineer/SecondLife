@@ -410,3 +410,39 @@ export const notificationApi = {
     });
   }
 };
+
+
+export type BlockedUser = {
+  id: number;
+  name: string;
+};
+
+export const safetyApi = {
+  report(data: {
+    target_type: "listing" | "user";
+    target_id: number;
+    reason: string;
+    details: string;
+  }) {
+    return request<{ success: boolean }>("/safety/reports", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  blocks() {
+    return request<BlockedUser[]>("/safety/blocks");
+  },
+
+  block(id: number) {
+    return request<{ success: boolean }>(`/safety/blocks/${id}`, {
+      method: "POST"
+    });
+  },
+
+  unblock(id: number) {
+    return request<{ success: boolean }>(`/safety/blocks/${id}`, {
+      method: "DELETE"
+    });
+  }
+};

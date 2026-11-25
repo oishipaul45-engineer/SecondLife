@@ -3,9 +3,13 @@ import type { FormEvent } from "react";
 import { ArrowUpRight, Heart, Search, Plus, Menu, X, MapPin, Recycle, BookOpen, Armchair, Shirt, Laptop, Bike, Package, Gift, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import "./App.css";
+import LeafCursor from "./components/LeafCursor";
 import LivingHero from "./components/LivingHero";
 import AuthPanel from "./components/AuthPanel";
 import CommunityPanel from "./components/CommunityPanel";
+import CommunityCare from "./components/CommunityCare";
+import type { CareTarget } from "./components/CommunityCare";
+import { ShieldCheck, Flag } from "lucide-react";
 import Notifications from "./components/Notifications";
 import ImpactPanel from "./components/ImpactPanel";
 import { Gift as ImpactGift } from "lucide-react";
@@ -103,6 +107,8 @@ export default function App() {
   const [modal, setModal] = useState<"donation" | "request" | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [communityOpen, setCommunityOpen] = useState(false);
+  const [careOpen, setCareOpen] = useState(false);
+  const [careTarget, setCareTarget] = useState<CareTarget | null>(null);
   const [impactOpen, setImpactOpen] = useState(false);
   const [connectItem, setConnectItem] = useState<Item | null>(null);
   const [editing, setEditing] = useState<Item | null>(null);
@@ -124,6 +130,8 @@ export default function App() {
     }
 
     function expire() {
+      setCareOpen(false);
+      setCareTarget(null);
       setImpactOpen(false);
       setCommunityOpen(false);
       setConnectItem(null);
@@ -256,6 +264,8 @@ export default function App() {
   }
 
   function signOut() {
+    setCareOpen(false);
+    setCareTarget(null);
     setImpactOpen(false);
     setCommunityOpen(false);
     setConnectItem(null);
@@ -396,6 +406,7 @@ export default function App() {
     <>
 
 
+      <LeafCursor />
       <header className="navbar">
         <a className="brand" href="#">
           second<span>life.</span><sup>02</sup>
@@ -406,6 +417,19 @@ export default function App() {
           <a href="#mission" onClick={() => setMenu(false)}>Our mission</a>
         </nav>
         <div className="nav-actions">
+          {user && (
+            <button
+              className="sl-care-trigger"
+              aria-label="Community Care"
+              title="Community Care"
+              onClick={() => {
+                setCareTarget(null);
+                setCareOpen(true);
+              }}
+            >
+              <ShieldCheck size={22} />
+            </button>
+          )}
           {user && (
             <Notifications
               key={user.id}
@@ -684,6 +708,16 @@ export default function App() {
           />
         )}
 
+        {careOpen && user && (
+          <CommunityCare
+            target={careTarget}
+            onClose={() => {
+              setCareOpen(false);
+              setCareTarget(null);
+            }}
+          />
+        )}
+
         {communityOpen && user && (
           <CommunityPanel
             key={connectItem ? `connect-${connectItem.id}` : "inbox"}
@@ -803,6 +837,24 @@ export default function App() {
             <small>This listing is currently closed.</small>
           )}
           <small>Connect safely through SecondLife.</small>
+
+          {user && (
+            <button
+              className="sl-care-report-link"
+              onClick={() => {
+                setCareTarget({
+                  id: selected.id,
+                  ownerId: selected.owner_id,
+                  name: selected.title,
+                  type: "listing"
+                });
+                setSelected(null);
+                setCareOpen(true);
+              }}
+            >
+              <Flag size={15} /> Report listing or block user
+            </button>
+          )}
         </div>
               )}
             </motion.section>
